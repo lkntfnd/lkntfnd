@@ -1,0 +1,41 @@
+name: Refresh profile panels
+
+on:
+  schedule:
+    - cron: '23 */6 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['scripts/**', '.github/workflows/panels.yml']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: panels
+  cancel-in-progress: true
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Render
+        run: node scripts/render.mjs
+        env:
+          # A personal token in STATS_TOKEN is optional; the job's own token reads public data.
+          GITHUB_TOKEN: ${{ secrets.STATS_TOKEN || github.token }}
+      - name: Commit changed panels
+        run: |
+          git add assets
+          if git diff --cached --quiet; then
+            echo "Panels unchanged."
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Refresh profile panels'
+          git push
