@@ -23,10 +23,10 @@ export const profile = {
 
 /** Largest engagement first, as the work screen orders them. */
 export const work = [
-  { stage: 'building', client: 'ISURVE', where: 'Online retail, Georgia', title: 'A mobile shopping app on a live Shopify store', stack: 'Flutter, Flask, PostgreSQL, Redis, React' },
-  { stage: 'upgrading', client: 'ATB', where: 'Customs brokerage, Uzbekistan', title: 'One platform for Uzbekistan’s Association of Customs Brokers', stack: 'TypeScript, Python, Django' },
-  { stage: 'upgrading', client: 'ATB TRAINING CENTRE', where: 'Professional training, Uzbekistan', title: 'A training centre’s site, courses and tests under one admin panel', stack: 'Python, Django, TypeScript' },
-  { stage: 'live', client: 'ADAS TRADE', where: 'Trade and logistics, Uzbekistan', title: 'A three-language site for a trade and customs company', stack: 'Next.js, React, TypeScript, Tailwind CSS, GSAP' },
-  { stage: 'live', client: 'INDUSTRONIC', where: 'Industrial equipment supply, Uzbekistan', title: 'A three-language site for an industrial equipment supplier', stack: 'Next.js, React, TypeScript, Tailwind CSS' },
-  { stage: 'live', client: 'ROLLERTECH', where: 'Industrial supply and engineering, Uzbekistan', title: 'One site for equipment buyers and turnkey clients', stack: 'Next.js, React, TypeScript, Tailwind CSS' },
+  { stage: 'building', client: 'ISURVE', brief: 'Mobile shopping app on a live Shopify store' },
+  { stage: 'upgrading', client: 'ATB', brief: 'Platform for Uzbekistan’s customs brokers' },
+  { stage: 'upgrading', client: 'ATB TRAINING CENTRE', brief: 'Courses, tests and site under one admin panel' },
+  { stage: 'live', client: 'ADAS TRADE', brief: 'Three-language site for a trade company' },
+  { stage: 'live', client: 'INDUSTRONIC', brief: 'Three-language site for an equipment supplier' },
+  { stage: 'live', client: 'ROLLERTECH', brief: 'Site for equipment buyers and turnkey clients' },
 ]

@@ -10,37 +10,32 @@ const day = (iso) => {
   return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`
 }
 
-/** `ls -l ~/work`, laid out as the site's work screen. */
+/** `ls ~/work`: one line per case, status first. */
 export function workPanel() {
   const count = (stage) => work.filter((c) => c.stage === stage).length
-  const ROW = 74
-  const top = 146
-  const height = top + work.length * ROW + 58
+  const ROW = 26
+  const top = 104
+  const height = top + (work.length - 1) * ROW + 30
+  const clientX = PAD + 13 * 7.8
+  const briefX = clientX + 22 * 7.8
 
   const rows = work
     .map((c, i) => {
       const y = top + i * ROW
-      const d = 500 + i * 110
-      return `<g class="in" ${delay(d)}>
-<line x1="${PAD}" x2="${W - PAD}" y1="${y}" y2="${y}" stroke="${C.line}"/>
-<text x="${PAD}" y="${y + 24}" class="${c.stage === 'live' ? 'ok' : 'dim'}">[${esc(c.stage)}]</text>
-${line(PAD + 104, y + 24, [[c.client, 'b'], [' '], [c.where, 'dim']])}
-<text x="${PAD + 104}" y="${y + 43}">${esc(c.title)}</text>
-<text x="${PAD + 104}" y="${y + 62}" class="dim">${esc(c.stack)}</text>
+      return `<g class="in" ${delay(400 + i * 90)}>
+<text x="${PAD}" y="${y}" class="${c.stage === 'live' ? 'ok' : 'dim'}">[${esc(c.stage)}]</text>
+<text x="${clientX}" y="${y}" class="b">${esc(c.client)}</text>
+<text x="${briefX}" y="${y}">${esc(c.brief)}</text>
 </g>`
     })
     .join('\n')
 
-  const end = top + work.length * ROW
-  const body = `${prompt(40, '~/work', 'ls -l')}
-<text x="${PAD - 2}" y="98" class="display in" style="font-size:50px">Work</text>
-${line(PAD, 128, [[`total ${work.length}: `, 'dim'], [`${count('live')} live`, 'ok'], [`, ${count('upgrading')} upgrading, ${count('building')} building`, 'dim']], ` class="in" ${delay(250)}`)}
-${rows}
-<line x1="${PAD}" x2="${W - PAD}" y1="${end}" y2="${end}" stroke="${C.line}"/>
-${line(PAD, end + 34, [['# ', 'dim'], ['all cases on the studio site: ', 'dim'], ['bitmason.dev/en/cases', 'accent']], ` class="in" ${delay(500 + work.length * 110)}`)}`
+  const body = `${prompt(40, '~/work', 'ls')}
+${line(PAD, 70, [[`total ${work.length}: `, 'dim'], [`${count('live')} live`, 'ok'], [`, ${count('upgrading')} upgrading, ${count('building')} building`, 'dim']], ` class="in" ${delay(200)}`)}
+${rows}`
 
-  const title = `ls -l ~/work: ${work.map((c) => `[${c.stage}] ${c.client}, ${c.where}: ${c.title} (${c.stack})`).join('; ')}`
-  return panel({ height, title, fonts: ['plex400', 'plex500', 'doto'], body })
+  const title = `ls ~/work: ${work.map((c) => `[${c.stage}] ${c.client}: ${c.brief}`).join('; ')}`
+  return panel({ height, title, body })
 }
 
 /** The days the board shows: from `since`, or a rolling year once `since` is older than that. */

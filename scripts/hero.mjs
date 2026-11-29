@@ -23,23 +23,26 @@ function grid() {
   return Array.from({ length: ROWS }, (_, r) => Array.from({ length: COLS }, (_, c) => Math.round((bytes[r * COLS + c] / 255) * LAST)))
 }
 
-/** A row as runs of one glyph each, so fainter glyphs can be drawn fainter, as on the site. */
+/**
+ * A row as runs of one glyph each, so fainter glyphs can be drawn fainter, as on the site.
+ * Every glyph gets its own x: browsers disagree on spaces and `textLength`, but not on that.
+ */
 function row(levels, r) {
-  let end = levels.length
-  while (end > 0 && levels[end - 1] === 0) end--
-  if (!end) return ''
   let out = ''
-  for (let c = 0; c < end; ) {
+  for (let c = 0; c < COLS; ) {
     const k = levels[c]
     let n = 1
-    while (c + n < end && levels[c + n] === k) n++
-    const run = RAMP[k].repeat(n)
-    out += k ? `<tspan class="g${k}">${esc(run)}</tspan>` : run
+    while (c + n < COLS && levels[c + n] === k) n++
+    if (k) {
+      const xs = Array.from({ length: n }, (_, j) => (PAD + (c + j) * CELL_W).toFixed(1)).join(' ')
+      out += `<tspan class="g${k}" x="${xs}">${RAMP[k].repeat(n)}</tspan>`
+    }
     c += n
   }
+  if (!out) return ''
   const y = TOP + r * CELL_H + CELL_H * 0.8
   const band = (r / ROWS) * BAND_MS
-  return `<text xml:space="preserve" x="${PAD}" y="${y.toFixed(2)}" textLength="${(end * CELL_W).toFixed(2)}" lengthAdjust="spacing" class="row" style="animation-delay:${r * 14}ms,${Math.round(band)}ms">${out}</text>`
+  return `<text y="${y.toFixed(2)}" class="row px" style="animation-delay:${r * 14}ms,${Math.round(band)}ms">${out}</text>`
 }
 
 /** Seeded, so a rebuild changes nothing unless the picture does. */
@@ -94,8 +97,7 @@ export function hero() {
   const levels = grid()
   const right = PAD + FRAME_W + 38
   const keyW = 74
-  const height = 488
-  const frameBottom = TOP + ROWS * CELL_H
+  const height = Math.ceil(TOP + ROWS * CELL_H + 28)
 
   let y = 222
   let i = 0
@@ -113,27 +115,19 @@ export function hero() {
     })
     .join('\n')
 
-  const swatches = [C.bg, C.err, C.ok, C.accent, C.dim, C.fg, C.white]
-    .map((fill, k) => `<rect x="${right + k * 30}" y="${y - 2}" width="24" height="12" rx="1" fill="${fill}" stroke="${C.line}" class="in" ${delay(1600 + k * 60)}/>`)
-    .join('')
-
   const glyphCss = Array.from({ length: LAST }, (_, k) => `.g${k + 1}{fill-opacity:${(0.45 + (0.55 * (k + 1)) / LAST).toFixed(3)}}`).join('')
 
   const body = `${prompt(40, '~', 'neofetch')}
-<g style="font-size:${GLYPH.toFixed(3)}px">
 ${levels.map(row).join('\n')}
-</g>
 ${sparks(levels)}
-<text x="${PAD}" y="${(frameBottom + 26).toFixed(1)}" class="dim" style="font-size:12px">[1/1] on stage</text>
-<text x="${PAD + FRAME_W}" y="${(frameBottom + 26).toFixed(1)}" class="dim" text-anchor="end" style="font-size:12px">ismatoff.dev</text>
 <text x="${right - 3}" y="118" class="display in" style="font-size:66px;letter-spacing:1px">${esc(profile.handle)}</text>
 <text x="${right}" y="146" class="dim in" ${delay(200)}>${esc(profile.host)}</text>
 ${typewriter(right, 172)}
 <line x1="${right}" x2="${W - PAD}" y1="194" y2="194" stroke="${C.line}" stroke-dasharray="3 4"/>
-${rows}
-${swatches}`
+${rows}`
 
   const css = `${glyphCss}
+.px{font-size:${GLYPH.toFixed(3)}px}
 .row{animation:rise .9s ease-out both,band ${BAND_MS}ms linear infinite}
 @keyframes rise{from{opacity:0}to{opacity:1}}
 @keyframes band{0%,7%,100%{fill:${C.fg}}3%{fill:${C.white}}}
