@@ -2,9 +2,6 @@
 
 export const login = 'lkntfnd'
 
-/** The board starts here, as the site's does, until this date is more than a year old. */
-export const since = '2026-06-01'
-
 export const profile = {
   handle: 'lkntfnd',
   host: 'lk@ismatoff-dev',

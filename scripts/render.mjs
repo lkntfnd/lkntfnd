@@ -3,10 +3,10 @@
 //   node scripts/render.mjs --fixture f.json   renders from saved data instead
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
-import { login, since } from './content.mjs'
+import { login } from './content.mjs'
 import { fetchStats } from './github.mjs'
 import { hero } from './hero.mjs'
-import { activityPanel, statsPanel, workPanel } from './panels.mjs'
+import { statsPanel, workPanel } from './panels.mjs'
 
 const root = path.resolve(import.meta.dirname, '..')
 const out = path.join(root, 'assets')
@@ -18,7 +18,6 @@ const updated = stats.days.at(-1).date
 const files = {
   'neofetch.svg': hero(),
   'work.svg': workPanel(),
-  'activity.svg': activityPanel(stats.days, since),
   'github.svg': statsPanel(stats, updated),
 }
 

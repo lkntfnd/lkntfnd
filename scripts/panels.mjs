@@ -1,10 +1,9 @@
-// The work list, the contribution board and the GitHub numbers.
+// The work list and the GitHub numbers.
 import { work } from './content.mjs'
 import { C, PAD, W, delay, esc, line, panel, prompt } from './svg.mjs'
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const fmt = (n) => n.toLocaleString('en-US')
-const plural = (n, one, many = `${one}s`) => `${fmt(n)} ${n === 1 ? one : many}`
 const day = (iso) => {
   const d = new Date(`${iso}T00:00:00Z`)
   return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`
@@ -36,85 +35,6 @@ ${rows}`
 
   const title = `ls ~/work: ${work.map((c) => `[${c.stage}] ${c.client}: ${c.brief}`).join('; ')}`
   return panel({ height, title, body })
-}
-
-/** The days the board shows: from `since`, or a rolling year once `since` is older than that. */
-export function boardDays(days, since) {
-  const yearAgo = days[0].date
-  const from = since > yearAgo ? since : yearAgo
-  return days.filter((d) => d.date >= from)
-}
-
-/** The contribution board, as the activity block on the site's home screen. */
-export function activityPanel(days, since) {
-  const shown = boardDays(days, since)
-  const rolling = shown[0].date === days[0].date
-  // Pad the first week back to Sunday so every column is a whole week.
-  const lead = new Date(`${shown[0].date}T00:00:00Z`).getUTCDay()
-  const cells = [...Array(lead).fill(null), ...shown]
-  const weeks = Math.ceil(cells.length / 7)
-
-  const GAP = 3
-  const step = Math.min(30, Math.floor((W - 2 * PAD + GAP) / weeks))
-  const size = step - GAP
-  const gridW = weeks * step - GAP
-  const top = 120
-  const height = top + 7 * step + 58
-
-  const total = shown.reduce((s, d) => s + d.count, 0)
-  const active = shown.filter((d) => d.count > 0).length
-  const fills = [`fill="${C.fg}" fill-opacity="0.08"`, `fill="${C.accent}" fill-opacity="0.3"`, `fill="${C.accent}" fill-opacity="0.52"`, `fill="${C.accent}" fill-opacity="0.76"`, `fill="${C.accent}"`]
-
-  const columns = []
-  const months = []
-  for (let w = 0; w < weeks; w++) {
-    const x = PAD + w * step
-    const rects = []
-    for (let d = 0; d < 7; d++) {
-      const cell = cells[w * 7 + d]
-      if (!cell) continue
-      if (cell.date.endsWith('-01') || (w === 0 && d === lead)) {
-        const m = MONTHS[Number(cell.date.slice(5, 7)) - 1]
-        if (!months.length || x - months.at(-1).x > 30) months.push({ x, m })
-      }
-      const y = top + d * step
-      const wait = 300 + w * 22 + d * 30
-      rects.push(`<rect class="cell" x="${x}" y="${y}" width="${size}" height="${size}" rx="${Math.max(1, size * 0.12).toFixed(1)}" ${fills[cell.level]} ${delay(wait)}/>`)
-    }
-    columns.push(`<g class="week" style="animation-delay:${3200 + w * 45}ms">${rects.join('')}</g>`)
-  }
-
-  const today = cells.at(-1)
-  const tx = PAD + (weeks - 1) * step
-  const ty = top + (cells.length - 1 - (weeks - 1) * 7) * step
-  const pulse = `<rect class="pulse" x="${tx - 2}" y="${ty - 2}" width="${size + 4}" height="${size + 4}" rx="2" fill="none" stroke="${C.accent}"/>`
-
-  const legendX = PAD + gridW
-  const legend = fills
-    .map((f, k) => `<rect x="${legendX - (5 - k) * 14 - 34}" y="${top + 7 * step + 23}" width="10" height="10" rx="1" ${f}/>`)
-    .join('')
-
-  const scope = rolling ? 'in the last year' : `since ${day(shown[0].date)}`
-  const body = `${prompt(40, '~', 'activity')}
-<text x="${PAD}" y="76" class="accent in">activity</text>
-${line(PAD + gridW, 76, [[`${fmt(total)}`, 'accent'], [` contributions ${scope}`]], ` text-anchor="end" class="in"`)}
-${months.map(({ x, m }) => `<text x="${x}" y="104" class="dim in" style="font-size:12px">${m}</text>`).join('')}
-${columns.join('\n')}
-${pulse}
-<text x="${PAD}" y="${top + 7 * step + 33}" class="dim">${plural(active, 'active day')}</text>
-<text x="${legendX - 5 * 14 - 40}" y="${top + 7 * step + 33}" class="dim" text-anchor="end">less</text>
-${legend}
-<text x="${legendX}" y="${top + 7 * step + 33}" class="dim" text-anchor="end">more</text>`
-
-  const css = `.cell{transform-box:fill-box;transform-origin:center;animation:pop .5s cubic-bezier(.2,.9,.3,1.3) both}
-@keyframes pop{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
-.week{animation:sweep 9s ease-in-out infinite}
-@keyframes sweep{0%,9%,100%{opacity:1}4%{opacity:.35}}
-.pulse{animation:pulse 1.6s ease-in-out infinite}
-@keyframes pulse{0%,100%{opacity:0}50%{opacity:1}}`
-
-  const title = `GitHub activity: ${fmt(total)} contributions on ${plural(active, 'day')} ${scope}`
-  return panel({ height, title, css, body })
 }
 
 /** Longest and current run of days with a contribution. Today may still be empty. */

@@ -2,6 +2,4 @@
 
 <a href="https://bitmason.dev/en/cases/"><img src="assets/work.svg" width="100%" alt="Work: ISURVE (building), ATB and ATB Training Centre (upgrading), ADAS TRADE, INDUSTRONIC and ROLLERTECH (live)."></a>
 
-<img src="assets/activity.svg" width="100%" alt="GitHub contribution board">
-
 <a href="https://github.com/lkntfnd?tab=repositories"><img src="assets/github.svg" width="100%" alt="GitHub numbers: repositories, stars, followers, following and streaks"></a>
